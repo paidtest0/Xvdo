@@ -8,6 +8,17 @@ import { runEnterpriseSeoAudit } from './cron/dailyAudit';
 const app = new Hono<{ Bindings: Env }>();
 
 app.use('*', seoMiddleware);
+
+// Secure Daily Audit Endpoint (Triggered FREE by GitHub Actions Cron)
+app.post('/api/internal/daily-audit', async (c) => {
+  const auth = c.req.header('x-audit-secret') || '';
+  if (!c.env.SESSION_SECRET || auth !== c.env.SESSION_SECRET) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+  const report = await runEnterpriseSeoAudit(c.env, 'daily_auto');
+  return c.json({ ok: true, reportId: report?.id || null });
+});
+
 app.route('/admin', adminRoutes);
 app.route('/', publicRoutes);
 
@@ -20,8 +31,5 @@ app.notFound((c) => {
 });
 
 export default {
-  fetch: app.fetch,
-  async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
-    ctx.waitUntil(runEnterpriseSeoAudit(env, 'daily_auto'));
-  }
+  fetch: app.fetch
 };
