@@ -1,0 +1,15 @@
+name: Automatic Daily SEO Audit
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  run-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Daily SEO Audit on Worker
+        run: |
+          curl -fsS -X POST "https://xvideo.paidtest01.workers.dev/api/internal/daily-audit" \
+            -H "x-audit-secret: ${{ secrets.SESSION_SECRET }}"
