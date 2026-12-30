@@ -1,19 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "velvetx-edge-worker",
+  "name": "xvideo",
   "main": "src/index.ts",
   "compatibility_date": "2025-08-03",
   "compatibility_flags": ["nodejs_compat"],
-
-  // CRITICAL: Redeploy / GitHub upgrade par Cloudflare Dashboard ke variables aur secrets delete NAHI honge
   "keep_vars": true,
-
   "observability": {
     "enabled": true
-  },
-
-  // Automatic Daily SEO Audit & Sitemap Health Check (Har roz 02:00 UTC)
-  "triggers": {
-    "crons": ["0 2 * * *"]
   }
 }
